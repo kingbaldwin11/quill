@@ -1,0 +1,6 @@
+{
+  "Replaced %n matches.": { "one": "Replaced %n match.", "other": "Replaced %n matches." },
+  "%n words": { "one": "%n word", "other": "%n words" },
+  "%n documents have unsaved changes.": { "one": "%n document has unsaved changes.", "other": "%n documents have unsaved changes." },
+  "%n matches": { "one": "%n match", "other": "%n matches" }
+}
