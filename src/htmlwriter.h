@@ -9,7 +9,7 @@ class QTextDocument;
 // paragraph inline and is hard to edit by hand afterwards.
 namespace HtmlWriter {
 
-QString fromDocument(const QTextDocument *document, const QString &title);
+QString fromDocument(const QTextDocument *document, const QString &title, const QString &css = {});
 QString fromPlainText(const QString &text, const QString &title);
 QString escape(const QString &text);
 

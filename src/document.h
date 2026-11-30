@@ -171,6 +171,8 @@ public:
     Q_INVOKABLE void joinLines();
     Q_INVOKABLE void trimTrailingWhitespace();
     Q_INVOKABLE QString selectedText() const;
+    Q_INVOKABLE QString currentLineText() const;
+    Q_INVOKABLE void replaceCurrentLine(const QString &text);
 
     // ---- find and replace
     Q_INVOKABLE bool find(const QString &text, bool backward, bool caseSensitive, bool wholeWords, bool regex);
@@ -201,6 +203,7 @@ private:
     void setPath(const QString &path);
     void setFormatId(const QString &id);
     void applyContent(Kind kind, const QString &content, const QTextDocument *rich = nullptr);
+    void settleRichLayout();
     bool writeTo(const QString &path, const QString &formatId, bool exporting);
     void watch();
     void checkDisk();

@@ -214,6 +214,7 @@ struct Writer {
     void table(QTextTable *table) {
         flushCode();
         flushList();
+        quote = 0;
         QStringList lines;
         for (int r = 0; r < table->rows(); ++r) {
             QStringList cells;

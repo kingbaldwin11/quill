@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Quill
+GenericName=Text Editor
+Comment=Write and convert text, Markdown, HTML, Word, and OpenDocument files
+Exec=quill %F
+Icon=quill
+Terminal=false
+Categories=Utility;TextEditor;Office;
+Keywords=text;editor;markdown;docx;word;odt;convert;notes;
+MimeType=text/plain;text/markdown;text/x-markdown;text/html;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.oasis.opendocument.text;
+StartupWMClass=quill

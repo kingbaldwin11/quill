@@ -98,6 +98,9 @@ public:
     Q_INVOKABLE QString urlToPath(const QString &url) const;
     Q_INVOKABLE void copyPath(Document *document) const;
     Q_INVOKABLE void openFolder(Document *document) const;
+    Q_INVOKABLE QString clipboardText() const;
+    // The preview pane's HTML for Markdown or HTML source, styled in the theme.
+    Q_INVOKABLE QString previewHtml(int kind, const QString &source) const;
 
     bool wordWrap() const { return m_wordWrap; }
     void setWordWrap(bool on) { set(m_wordWrap, on, "wordWrap"); }

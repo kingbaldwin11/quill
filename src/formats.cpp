@@ -18,6 +18,7 @@
 #include <QStringDecoder>
 #include <QStringEncoder>
 #include <QTextBlock>
+#include <QTextCursor>
 #include <QTextDocument>
 #include <QTextList>
 #include <QTextTable>
@@ -195,7 +196,25 @@ bool Formats::load(const QString &path, Loaded *out, QString *error) {
 void Formats::render(Kind kind, const QString &content, QTextDocument *document) {
     switch (kind) {
     case Kind::Plain: document->setPlainText(content); break;
-    case Kind::Markdown: document->setMarkdown(content, QTextDocument::MarkdownDialectGitHub); break;
+    case Kind::Markdown: {
+        document->setMarkdown(content, QTextDocument::MarkdownDialectGitHub);
+        // Qt's importer paints links in the palette's color at import time;
+        // leave them uncolored so the reader's link color (or the theme's) applies.
+        QList<QPair<int, int>> links;
+        for (QTextBlock block = document->begin(); block.isValid(); block = block.next())
+            for (auto it = block.begin(); !it.atEnd(); ++it)
+                if (it.fragment().isValid() && it.fragment().charFormat().isAnchor())
+                    links.append({it.fragment().position(), it.fragment().position() + it.fragment().length()});
+        QTextCursor cursor(document);
+        for (const auto &[from, to] : links) {
+            cursor.setPosition(from);
+            cursor.setPosition(to, QTextCursor::KeepAnchor);
+            QTextCharFormat format = cursor.charFormat();
+            format.clearForeground();
+            cursor.setCharFormat(format);
+        }
+        break;
+    }
     case Kind::Html:
     case Kind::Rich: document->setHtml(content); break;
     }

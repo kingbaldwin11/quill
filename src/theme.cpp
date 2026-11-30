@@ -5,6 +5,8 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
+#include <QPalette>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
@@ -184,6 +186,13 @@ void Theme::reload() {
     if (colors != m_colors || light != m_light) {
         m_colors = colors;
         m_light = light;
+        // Rich text draws links in the application palette's link color.
+        if (qobject_cast<QGuiApplication *>(QCoreApplication::instance())) {
+            QPalette palette = QGuiApplication::palette();
+            palette.setColor(QPalette::Link, QColor(blue()));
+            palette.setColor(QPalette::LinkVisited, QColor(magenta()));
+            QGuiApplication::setPalette(palette);
+        }
         emit changed();
     }
 }

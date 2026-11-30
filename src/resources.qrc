@@ -1,6 +1,17 @@
 <RCC>
     <qresource prefix="/">
         <file alias="Main.qml">Main.qml</file>
+        <file alias="Editor.qml">Editor.qml</file>
+        <file alias="FindBar.qml">FindBar.qml</file>
+        <file alias="MenuEntry.qml">MenuEntry.qml</file>
+        <file alias="ThemedMenu.qml">ThemedMenu.qml</file>
+        <file alias="FormatButton.qml">FormatButton.qml</file>
+        <file alias="DialogButton.qml">DialogButton.qml</file>
+        <file alias="DialogFrame.qml">DialogFrame.qml</file>
+        <file alias="ColorPicker.qml">ColorPicker.qml</file>
+        <file alias="FontPicker.qml">FontPicker.qml</file>
+        <file alias="ShortcutsOverlay.qml">ShortcutsOverlay.qml</file>
+        <file alias="InputField.qml">InputField.qml</file>
         <file alias="skill.md">skill.md</file>
         <file alias="i18n/en.json">i18n/en.json</file>
     </qresource>

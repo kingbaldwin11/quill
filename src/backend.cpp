@@ -3,6 +3,7 @@
 #include "document.h"
 #include "filepicker.h"
 #include "formats.h"
+#include "htmlwriter.h"
 #include "theme.h"
 
 #include <QClipboard>
@@ -12,6 +13,7 @@
 #include <QFontDatabase>
 #include <QGuiApplication>
 #include <QStandardPaths>
+#include <QTextDocument>
 #include <QUrl>
 
 QVariant DocumentModel::data(const QModelIndex &index, int role) const {
@@ -408,4 +410,29 @@ void Backend::copyPath(Document *document) const {
 void Backend::openFolder(Document *document) const {
     if (document && !document->folder().isEmpty())
         QDesktopServices::openUrl(QUrl::fromLocalFile(document->folder()));
+}
+
+QString Backend::clipboardText() const {
+    return QGuiApplication::clipboard()->text();
+}
+
+QString Backend::previewHtml(int kind, const QString &source) const {
+    if (kind == int(Kind::Html))
+        return source;
+    QTextDocument document;
+    Formats::render(Kind::Markdown, source, &document);
+    // Only what Qt's rich text understands: colors, backgrounds, margins.
+    const QString css = QString("a { color: %1; }\n"
+                                "code { font-family: monospace; background-color: %2; color: %3; }\n"
+                                "pre { font-family: monospace; background-color: %2; margin: 10px 0; padding: 8px; }\n"
+                                "blockquote { color: %4; margin-left: 18px; }\n"
+                                "h1, h2 { color: %5; }\n"
+                                "td, th { padding: 4px 8px; }\n"
+                                "table { border-color: %6; }\n")
+                            .arg(m_theme->blue(), m_theme->lighterBackground(), m_theme->green(), m_theme->dimForeground(),
+                                 m_theme->brightForeground(), m_theme->muted());
+    QString html = HtmlWriter::fromDocument(&document, {}, css);
+    // Qt draws table borders from the table's own attributes.
+    html.replace("<table>", "<table border=\"1\" cellspacing=\"0\" cellpadding=\"6\">");
+    return html;
 }

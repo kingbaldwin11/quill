@@ -121,12 +121,43 @@ void Document::applyContent(Kind kind, const QString &content, const QTextDocume
         copyDocument(rich, m_doc);
     else
         m_doc->setHtml(content);
+    if (kind == Kind::Rich)
+        settleRichLayout();
     // Loading starts a fresh history: undo never goes back past the load.
     m_doc->clearUndoRedoStacks();
     updateHighlighter();
     refreshStats();
     updateFormatState();
     emit contentReplaced();
+}
+
+// Paragraphs that came without spacing (plain text, Word's defaults) get
+// some room between them, quotes get their indent, and lists a modest step,
+// so rich text reads like a page rather than a wall of lines.
+void Document::settleRichLayout() {
+    m_doc->setIndentWidth(28);
+    QTextCursor cursor(m_doc);
+    cursor.beginEditBlock();
+    for (QTextBlock block = m_doc->begin(); block.isValid(); block = block.next()) {
+        QTextBlockFormat format = block.blockFormat();
+        bool changed = false;
+        const bool code = format.nonBreakableLines() || format.hasProperty(QTextFormat::BlockCodeFence);
+        if (!format.hasProperty(QTextFormat::BlockBottomMargin) && !block.textList() && !code) {
+            format.setBottomMargin(format.headingLevel() ? 4 : 8);
+            changed = true;
+        }
+        if (format.headingLevel() && !format.hasProperty(QTextFormat::BlockTopMargin)) {
+            format.setTopMargin(12);
+            changed = true;
+        }
+        if (format.property(QTextFormat::BlockQuoteLevel).toInt() > 0 && format.leftMargin() <= 0) {
+            format.setLeftMargin(24);
+            changed = true;
+        }
+        if (changed)
+            QTextCursor(block).setBlockFormat(format);
+    }
+    cursor.endEditBlock();
 }
 
 void Document::setContent(Kind kind, const QString &content, const QTextDocument *rich) {
@@ -511,6 +542,18 @@ QTextCursor Document::selectionCursor() const {
     return cursor;
 }
 
+QString Document::currentLineText() const {
+    return m_doc->findBlock(m_cursor).text();
+}
+
+void Document::replaceCurrentLine(const QString &text) {
+    const QTextBlock block = m_doc->findBlock(m_cursor);
+    QTextCursor cursor(block);
+    cursor.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
+    cursor.insertText(text);
+    emit selectRequested(cursor.position(), cursor.position());
+}
+
 QString Document::selectedText() const {
     return selectionCursor().selectedText().replace(QChar::ParagraphSeparator, '\n');
 }
@@ -589,26 +632,28 @@ void Document::modifyCharFormat(const std::function<void(QTextCharFormat &)> &ch
         return;
     }
     const int start = cursor.selectionStart(), end = cursor.selectionEnd();
-    cursor.beginEditBlock();
-    // Walk the fragments so each keeps the properties not being changed
-    // (a bold toggle leaves sizes and colors alone).
-    QTextBlock block = m_doc->findBlock(start);
-    for (; block.isValid() && block.position() <= end; block = block.next()) {
+    // Each fragment keeps the properties not being changed (a bold toggle
+    // leaves sizes and colors alone). Ranges are gathered first, since
+    // changing formats splits and merges the fragments being walked.
+    struct Range { int from, to; QTextCharFormat format; };
+    QList<Range> ranges;
+    for (QTextBlock block = m_doc->findBlock(start); block.isValid() && block.position() <= end; block = block.next())
         for (auto it = block.begin(); !it.atEnd(); ++it) {
             const QTextFragment fragment = it.fragment();
-            if (!fragment.isValid())
-                continue;
             const int from = qMax(start, fragment.position());
             const int to = qMin(end, fragment.position() + fragment.length());
-            if (from >= to)
+            if (!fragment.isValid() || from >= to)
                 continue;
             QTextCharFormat format = fragment.charFormat();
             change(format);
-            QTextCursor part(m_doc);
-            part.setPosition(from);
-            part.setPosition(to, QTextCursor::KeepAnchor);
-            part.setCharFormat(format);
+            ranges.append({from, to, format});
         }
+    cursor.beginEditBlock();
+    for (const auto &range : ranges) {
+        QTextCursor part(m_doc);
+        part.setPosition(range.from);
+        part.setPosition(range.to, QTextCursor::KeepAnchor);
+        part.setCharFormat(range.format);
     }
     cursor.endEditBlock();
     updateFormatState();
@@ -855,15 +900,19 @@ void Document::setHeading(int level) {
         QTextCharFormat blockChar = c.blockCharFormat();
         apply(blockChar);
         c.setBlockCharFormat(blockChar);
+        QList<std::tuple<int, int, QTextCharFormat>> ranges;
         for (auto it = block.begin(); !it.atEnd(); ++it) {
             const QTextFragment fragment = it.fragment();
             if (!fragment.isValid())
                 continue;
             QTextCharFormat f = fragment.charFormat();
             apply(f);
+            ranges.append({fragment.position(), fragment.position() + fragment.length(), f});
+        }
+        for (const auto &[from, to, f] : ranges) {
             QTextCursor part(m_doc);
-            part.setPosition(fragment.position());
-            part.setPosition(fragment.position() + fragment.length(), QTextCursor::KeepAnchor);
+            part.setPosition(from);
+            part.setPosition(to, QTextCursor::KeepAnchor);
             part.setCharFormat(f);
         }
     }

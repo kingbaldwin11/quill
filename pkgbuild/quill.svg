@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#FFD60A"/>
+  <!-- A feather quill, written across the page -->
+  <path d="M47 9c-11 2-21 10-26 21-2 5-3 10-3 15l3 1c2-4 5-8 9-11 6-1 10-4 12-8-3 0-6 0-8-1 4-1 8-3 10-7-2 0-4 0-6-1 4-2 7-5 9-9z"
+        fill="#1a1a1a"/>
+  <path d="M42 15 18 46" stroke="#FFD60A" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  <path d="M18 46l-4 9" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 55h20" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -11,6 +11,8 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QQuickWindow>
+#include <QTimer>
 #include <QUrl>
 
 #include "backend.h"
@@ -83,6 +85,14 @@ int main(int argc, char *argv[]) {
     parser.addHelpOption();
     parser.addVersionOption();
     parser.addPositionalArgument("files", "Files to open", "[open] [file...]");
+    // For the README and for checking the window without a desktop:
+    // QT_QPA_PLATFORM=offscreen quill --screenshot out.png notes.md
+    QCommandLineOption screenshot("screenshot", "Save a screenshot of the window and exit", "file");
+    screenshot.setFlags(QCommandLineOption::HiddenFromHelp);
+    QCommandLineOption size("size", "Window size for --screenshot, like 1200x800", "size", "1200x800");
+    size.setFlags(QCommandLineOption::HiddenFromHelp);
+    parser.addOption(screenshot);
+    parser.addOption(size);
     parser.process(app);
 
     adoptDesktopFont();
@@ -109,6 +119,18 @@ int main(int argc, char *argv[]) {
     engine.load(QUrl("qrc:/Main.qml"));
     if (engine.rootObjects().isEmpty())
         return 1;
+
+    if (parser.isSet(screenshot)) {
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        const QStringList dims = parser.value(size).split('x');
+        if (window && dims.size() == 2)
+            window->resize(dims[0].toInt(), dims[1].toInt());
+        QTimer::singleShot(1500, &app, [window, path = parser.value(screenshot)] {
+            if (window)
+                window->grabWindow().save(path);
+            QCoreApplication::quit();
+        });
+    }
 
     return app.exec();
 }

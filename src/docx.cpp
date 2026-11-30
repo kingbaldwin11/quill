@@ -431,7 +431,7 @@ struct Writer {
             element("i");
         if (format.fontStrikeOut())
             element("strike");
-        if (format.hasProperty(QTextFormat::ForegroundBrush) && format.foreground().style() != Qt::NoBrush)
+        if (format.hasProperty(QTextFormat::ForegroundBrush) && format.foreground().style() != Qt::NoBrush && !link)
             element("color", {{"val", format.foreground().color().name().mid(1).toUpper()}});
         if (format.hasProperty(QTextFormat::FontPointSize) && format.fontPointSize() > 0)
             element("sz", {{"val", QString::number(qRound(format.fontPointSize() * 2))}});

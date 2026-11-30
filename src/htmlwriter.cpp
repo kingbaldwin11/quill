@@ -19,10 +19,10 @@ const char *const Stylesheet =
     "table { border-collapse: collapse; }\n"
     "td, th { border: 1px solid #ccc; padding: .25em .5em; vertical-align: top; }\n";
 
-QString page(const QString &title, const QString &body) {
+QString page(const QString &title, const QString &body, const QString &css = {}) {
     return "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n"
            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>" +
-           HtmlWriter::escape(title) + "</title>\n<style>\n" + Stylesheet + "</style>\n</head>\n<body>\n" + body +
+           HtmlWriter::escape(title) + "</title>\n<style>\n" + (css.isEmpty() ? QString(Stylesheet) : css) + "</style>\n</head>\n<body>\n" + body +
            "</body>\n</html>\n";
 }
 
@@ -181,6 +181,8 @@ struct Writer {
     void table(QTextTable *table) {
         closePre();
         closeLists();
+        for (; quote > 0; --quote)
+            out += "</blockquote>\n";
         out += "<table>\n";
         for (int r = 0; r < table->rows(); ++r) {
             out += "<tr>";
@@ -229,14 +231,14 @@ QString HtmlWriter::escape(const QString &text) {
     return text.toHtmlEscaped();
 }
 
-QString HtmlWriter::fromDocument(const QTextDocument *document, const QString &title) {
+QString HtmlWriter::fromDocument(const QTextDocument *document, const QString &title, const QString &css) {
     Writer writer;
     writer.frame(document->rootFrame());
     writer.finish();
     // A document's trailing empty paragraphs are just where the cursor was.
     static const QRegularExpression trailing("(<p><br></p>\\n)+$");
     writer.out.remove(trailing);
-    return page(title, writer.out);
+    return page(title, writer.out, css);
 }
 
 QString HtmlWriter::fromPlainText(const QString &text, const QString &title) {
