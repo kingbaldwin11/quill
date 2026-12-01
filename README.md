@@ -6,6 +6,32 @@ between them, exports PDF, and follows your Omarchy theme as you switch it.
 
 ![Quill editing Markdown with the preview open](docs/screenshot.png)
 
+## Install on Omarchy
+
+Run these in a terminal:
+
+```sh
+git clone https://github.com/kingbaldwin11/quill.git
+cd quill
+bin/install
+```
+
+This builds Quill from source and installs it as an Arch package, so it shows up
+in the app launcher. It asks for your password to install the package.
+
+To update, run this from the `quill` folder:
+
+```sh
+git pull
+bin/install
+```
+
+To uninstall:
+
+```sh
+sudo pacman -R quill
+```
+
 ## What it does
 
 - **Every text file.** `.txt`, `.md`, `.html`, `.docx`, `.odt`, plus source code,
